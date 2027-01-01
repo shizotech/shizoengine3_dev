@@ -30,9 +30,9 @@ It is written in ShizoScript 3 and GLSL, is built on two core ideas:
 | **Projection mapping and LEDs** | [MapLab](wiki/Output-and-Devices.md#maplab) maps several slices of inputs to outputs with warp grids, masks, edge blending and effects. LEDMapper draws strips, bars and matrices from a picture onto [Art-Net/DMX](wiki/Output-and-Devices.md#art-net) or fixtures; LEDController and Philips Hue outputs are included. |
 | **Lighting desk** | A [lighting desk](wiki/Lighting-Desk.md) for physical and virtual lamps: programmer, palettes, cue stacks and executors. Virtual lamps can stand for MapLab slices or shader looks, so light and projection follow the same cues. Phaser effects, DJ phrases and cue triggers are built in. |
 | **3D stage and fixtures** | Set up real and virtual lamps in the [fixture setup](wiki/Output-and-Devices.md#fixtures) and see moving heads, pars and LED bars in its 3D view. The [Stage](wiki/Stage.md) places the room, truss and set as 3D models (STEP, 3MF, STL, OBJ, GLB and point clouds/splats). |
-| **DJ booth** | Read Pioneer Pro DJ Link (and Denon StageLinQ) data through DJ Watch or a network card: tempo, beats, bars, phrases, drops, cues, deck artwork and DJ mixer faders/EQ. Use [DJ Link phrases](wiki/Lighting-Desk.md#dj-link-phrases) to start cues, send deck timecode/TCNet, or output DJ events as MIDI (SoundSwitch). |
+| **DJ booth** | Read Pioneer Pro DJ Link through DJ Watch or a network card, and Denon StageLinQ players through a network card (*Source* › *Network card*): tempo, beats, bars, phrases, drops, cues, deck artwork and DJ mixer faders/EQ. Start cues at [DJ Link phrases](wiki/Lighting-Desk.md#dj-link-phrases), send deck [timecode](wiki/Timeline.md#timecode-from-the-decks) and [TCNet](wiki/Timeline.md#tcnet) from the timeline, or output DJ events as [MIDI](wiki/Output-and-Devices.md#dj-midi-out) (SoundSwitch). |
 | **MIDI and web remote** | [MIDI learn/mapping](wiki/MIDI.md) maps controllers to any notched control and feeds hardware back (motor faders, lights). A phone or tablet controls transport, blackout and clips through the [web remote](wiki/Web-Remote.md). |
-| **Agents and extension** | Connect an AI agent through the MCP server and `vibevj_*` tools; an agent can inspect and edit the graph, change controls, play clips and run the show. New generators are assets — scripts, shaders, Python, native C ABI or FFGL — written in ShizoScript 3. |
+| **Agents and extension** | Connect an AI agent through the MCP server and `vibevj_*` tools; an agent can inspect and edit the graph, change controls, play clips and run the show. New generators are assets: ShizoScript 3 scripts and GLSL shaders, Python scripts, native C ABI plugins (C/C++/Rust/Zig) or FFGL plugins (`.dll`, `.bundle`, `.so`). |
 
 ## Gallery
 
@@ -87,18 +87,22 @@ from visuals on the beat to a show.
 
 ## Extend and automate
 
-- **Write a generator** — add an asset under `assets/Generators/` (or a `.glsl`, `.py`, `.native`, `.ffgl`, `.png`,
-  `.txt` or `.video` asset). Class assets derive from `GeneratorModule` and export `create(generator, node)`; legacy
-  assets use the optional hooks (`entry`, `dispatcher`, `save_state`, `load_state`, ...). Extension loaders live in
-  `engine/generators/extensions/`; the contract and examples are in the [authoring guides](assets/ASSET_GUIDE.MD).
+- **Write a generator** — add an asset under `assets/Generators/`: a script asset (`<Name>.asset/src/__init__.shio`), a
+  shader (`<Name>.asset/src/__init__.glsl`), a Python generator (`<Name>.py/src/__init__.py`), a native asset (`<Name>.asset/src/__init.native`,
+  a C ABI plugin in C/C++/Rust/Zig) or an FFGL plugin (`.dll`, `.bundle` or `.so` in `assets/FFGL/`). Textures
+  (`.png`, `.jpg`), `.txt` files and videos (`.mp4`, `.mov`, `.mkv`, `.webm`, ...) are generators too. Script assets have two
+  forms: class assets derive from `GeneratorModule` and export `create(generator, node)` (the required method is
+  `build(generator, node)`); legacy assets use the optional hooks (`entry`, `dispatcher`, `save_state`, `load_state`, ...).
+  Extension loaders live in `engine/generators/extensions/`; the contract and examples are in the
+  [authoring guides](assets/ASSET_GUIDE.MD).
 - **Compose the UI** — views are generators too: Patchview, Clipview, CueList, Tabview, Links and Show split into
   areas, drag/drop and presets. Save a view or an area as a preset and reuse it in other projects.
-- **Drive it with an agent** — VibeVJ exposes `vibevj_*` tools over MCP when the MCP server is enabled in Settings;
+- **Drive it with an agent** — VibeVJ exposes `vibevj_*` tools over MCP when the server is started in the sidebar's *AI* tab › *MCP* tab (*Start server*);
   the repository's `.agent/skills/` and [agent onboarding](AGENTS.MD) describe the workflow. Agents, MIDI and
   ShizoScript all edit the same generator graph and parameters.
 
 ## License and notes
 
 - Distributed under the **Non-Commercial Software License v1.1** (`LICENSE.md`); third-party components are listed in `THIRD_PARTY_NOTICES.md`.
-- `{source_prefix}engine/assets/` and `{source_prefix}engine/processes/` are engine-internal glue — do not change them unless you are changing the engine.
+- `engine/assets/` and `engine/processes/` are engine-internal glue — do not change them unless you are changing the engine.
 - Screenshots are the current pages of `wiki/media/`. Every user-facing feature has its own page under `wiki/`; start at [wiki/README.md](wiki/README.md).
